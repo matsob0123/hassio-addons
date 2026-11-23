@@ -1,0 +1,37 @@
+configuration:
+  mesh_node_token:
+    name: Mesh node token
+    description: Token of the Mesh node created in the Cloudflare dashboard (Networking > Mesh). Never shared in logs. Changing it clears the local registration and registers again.
+  enabled:
+    name: Enable Mesh
+    description: When off the add-on exits without starting the client.
+  reset_registration_generation:
+    name: Reset registration (counter)
+    description: Increase this number by one to wipe the stored registration and register again with the token above.
+  log_level:
+    name: Log level
+    description: error, warn, info or debug. Tokens are redacted at every level.
+  startup_timeout:
+    name: Connection timeout (s)
+    description: How long to wait for the client to report Connected before the attempt counts as failed.
+  health_check_interval:
+    name: Health-check interval (s)
+    description: How often the connection state, route safety and Mesh IP are checked.
+  retry_initial_delay:
+    name: First retry delay (s)
+    description: Delay before the first retry; doubles after every failed attempt (exponential backoff).
+  retry_max_delay:
+    name: Maximum retry delay (s)
+    description: Upper limit of the exponential backoff.
+  max_restarts:
+    name: Maximum consecutive failures
+    description: After this many failed attempts the add-on stops instead of looping forever. 0 = unlimited.
+  protect_default_route:
+    name: Protect the default route
+    description: Stop the client if it changes the host default route (a Split Tunnel misconfiguration that would send all host traffic through Cloudflare).
+  expected_mesh_cidr:
+    name: Expected Mesh range
+    description: Used only to detect the Mesh IP and address overlaps. The real range is controlled by Cloudflare (default 100.96.0.0/12).
+  diagnostics_on_start:
+    name: Diagnostics in log
+    description: Print the redacted diagnostics report to the add-on log after connecting or failing.

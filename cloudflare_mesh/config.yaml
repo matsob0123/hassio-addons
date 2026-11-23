@@ -1,0 +1,48 @@
+name: "Cloudflare Mesh Client"
+version: "1.0.0"
+slug: cloudflare_mesh
+description: >-
+  Runs the official Cloudflare Mesh node client on the Home Assistant host so
+  Home Assistant is reachable on its Mesh IP (for example http://100.96.x.x:8123).
+url: "https://developers.cloudflare.com/mesh/"
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: services
+boot: auto
+host_network: true
+devices:
+  - /dev/net/tun
+privileged:
+  - NET_ADMIN
+  - NET_RAW
+apparmor: true
+tmpfs: true
+timeout: 30
+backup: cold
+options:
+  enabled: true
+  reset_registration_generation: 0
+  log_level: info
+  startup_timeout: 120
+  health_check_interval: 30
+  retry_initial_delay: 5
+  retry_max_delay: 300
+  max_restarts: 10
+  protect_default_route: true
+  expected_mesh_cidr: "100.96.0.0/12"
+  diagnostics_on_start: true
+schema:
+  mesh_node_token: "password?"
+  enabled: bool
+  reset_registration_generation: "int(0,)"
+  log_level: "list(error|warn|info|debug)"
+  startup_timeout: "int(30,600)"
+  health_check_interval: "int(10,600)"
+  retry_initial_delay: "int(1,300)"
+  retry_max_delay: "int(10,3600)"
+  max_restarts: "int(0,100)"
+  protect_default_route: bool
+  expected_mesh_cidr: "match(^[0-9]{1,3}(\\.[0-9]{1,3}){3}/[0-9]{1,2}$)"
+  diagnostics_on_start: bool

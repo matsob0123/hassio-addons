@@ -1,0 +1,37 @@
+configuration:
+  mesh_node_token:
+    name: Token węzła Mesh
+    description: Token węzła Mesh utworzonego w panelu Cloudflare (Networking > Mesh). Nigdy nie trafia do logów. Zmiana tokenu czyści lokalną rejestrację i rejestruje węzeł ponownie.
+  enabled:
+    name: Włącz Mesh
+    description: Gdy wyłączone, dodatek kończy pracę bez uruchamiania klienta.
+  reset_registration_generation:
+    name: Reset rejestracji (licznik)
+    description: Zwiększ liczbę o 1, aby usunąć zapisaną rejestrację i zarejestrować się ponownie powyższym tokenem.
+  log_level:
+    name: Poziom logów
+    description: error, warn, info lub debug. Tokeny są zamazywane na każdym poziomie.
+  startup_timeout:
+    name: Limit czasu połączenia (s)
+    description: Jak długo czekać na stan Connected, zanim próba zostanie uznana za nieudaną.
+  health_check_interval:
+    name: Interwał kontroli (s)
+    description: Jak często sprawdzany jest stan połączenia, bezpieczeństwo tras i adres Mesh IP.
+  retry_initial_delay:
+    name: Pierwsze opóźnienie ponowienia (s)
+    description: Opóźnienie przed pierwszą ponowną próbą; podwaja się po każdej porażce (wykładniczy backoff).
+  retry_max_delay:
+    name: Maksymalne opóźnienie ponowienia (s)
+    description: Górny limit wykładniczego backoffu.
+  max_restarts:
+    name: Maks. kolejnych niepowodzeń
+    description: Po tylu nieudanych próbach dodatek zatrzymuje się zamiast pętlić w nieskończoność. 0 = bez limitu.
+  protect_default_route:
+    name: Chroń trasę domyślną
+    description: Zatrzymaj klienta, jeśli zmieni domyślną trasę hosta (błędna konfiguracja Split Tunnel kierowałaby cały ruch hosta przez Cloudflare).
+  expected_mesh_cidr:
+    name: Oczekiwany zakres Mesh
+    description: Używany tylko do wykrycia adresu Mesh IP i kolizji adresów. Faktyczny zakres kontroluje Cloudflare (domyślnie 100.96.0.0/12).
+  diagnostics_on_start:
+    name: Diagnostyka w logu
+    description: Wypisz zanonimizowany raport diagnostyczny w logu po połączeniu lub błędzie.

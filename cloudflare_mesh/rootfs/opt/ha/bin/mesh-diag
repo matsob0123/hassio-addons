@@ -1,0 +1,61 @@
+#!/opt/ha/bin/sh
+# shellcheck shell=sh
+# Collects diagnostics. Read-only. Output is redacted (tokens never printed).
+# Only documented warp-cli commands are used (status). Everything else is
+# standard Linux tooling and is skipped when unavailable.
+PATH="$PATH:/opt/ha/bin"
+export PATH
+HA_LIB="${HA_LIB:-/opt/ha/lib}"
+# shellcheck source=/dev/null
+. "$HA_LIB/common.sh"
+CIDR=$(opt expected_mesh_cidr)
+[ -n "$CIDR" ] || CIDR="100.96.0.0/12"
+
+section() { printf '\n== %s ==\n' "$1"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+{
+  section "add-on status (status.json)"
+  cat "$STATUS_FILE" 2>/dev/null || echo "no status file yet"
+  section "warp-cli status"
+  if have warp-cli; then warp-cli --accept-tos status 2>&1; else echo "warp-cli not found"; fi
+  section "TUN device"
+  if [ -c "${TUN_DEV:-/dev/net/tun}" ]; then echo "present"; else echo "MISSING"; fi
+  section "Mesh IP (local IPv4 inside $CIDR)"
+  mip=$(find_mesh_ip "$CIDR")
+  echo "${mip:-none found}"
+  if have ip; then
+    section "interfaces (IPv4)"
+    ip -4 -o addr show 2>&1
+    section "interfaces (IPv6)"
+    ip -6 -o addr show 2>&1
+    section "routes IPv4"
+    ip -4 route show 2>&1
+    section "routes IPv6"
+    ip -6 route show 2>&1
+  else
+    section "ip tool"
+    echo "not available"
+  fi
+  section "forwarding sysctls (read-only; this add-on never changes them)"
+  for f in net/ipv4/ip_forward net/ipv6/conf/all/forwarding; do
+    printf '%s = %s\n' "$f" "$(cat "/proc/sys/$f" 2>/dev/null || echo n/a)"
+  done
+  section "DNS (/etc/resolv.conf)"
+  cat /etc/resolv.conf 2>&1
+  section "Cloudflare reachability (TCP 443 to cloudflare.com)"
+  if have nc; then
+    nc -z -w 5 cloudflare.com 443 >/dev/null 2>&1 && echo "reachable" || echo "NOT reachable"
+  else echo "nc not available"; fi
+  section "Home Assistant listener checks"
+  if have nc; then
+    nc -z -w 3 127.0.0.1 8123 >/dev/null 2>&1 && echo "127.0.0.1:8123 open" || echo "127.0.0.1:8123 closed"
+    if [ -n "$mip" ]; then
+      nc -z -w 3 "$mip" 8123 >/dev/null 2>&1 && echo "$mip:8123 open" || echo "$mip:8123 closed"
+    fi
+  fi
+  if [ -n "$mip" ] && have ping; then
+    section "ICMP to own Mesh IP"
+    ping -c 1 -W 2 "$mip" 2>&1 | tail -n 2
+  fi
+} 2>&1 | redact
